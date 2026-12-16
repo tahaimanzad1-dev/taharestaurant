@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taha Restaurant</title>
+<meta name="claude:search" content="A Persian restaurant menu for Taha Restaurant. Visitors filter dishes, build an order and walk through a demo checkout with delivery details and payment choice. Colorful turquoise, saffron and pomegranate, right-to-left.">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f8f7;--card:#fff;--ink:#12302f;--muted:#567270;--teal:#0d6b6b;--on:#fff;--saffron:#f2b01e;--line:#cfe0de;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c2021;--card:#132d2e;--ink:#e8f4f2;--muted:#9bbab7;--teal:#1c8583;--line:#254748}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c2021;--card:#132d2e;--ink:#e8f4f2;--muted:#9bbab7;--teal:#1c8583;--line:#254748}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.8}
+header{background:var(--teal);color:var(--on);text-align:center;padding:48px 16px 40px;border-radius:0 0 50% 50%/0 0 48px 48px;border-bottom:6px solid var(--saffron)}
+h1{font-size:clamp(2rem,8vw,3.5rem);font-weight:900}
+main{max-width:760px;margin:auto;padding:24px 16px 120px}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:24px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 18px}
+button.active,.add{background:var(--teal);border-color:var(--teal);color:var(--on)}
+button:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+h2{margin:28px 0 8px;font-size:1.4rem;border-bottom:3px solid var(--saffron)}
+.item{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.info{flex:1}
+.info p{color:var(--muted);font-size:.9rem}
+.price{font-weight:600;font-size:.95rem}
+#cart{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:4px solid var(--saffron);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));max-height:60vh;overflow:auto}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:728px;margin:4px auto}
+[hidden]{display:none!important}
+header{background:radial-gradient(circle at 15% 20%,#f2b01e66 0 90px,transparent 92px),radial-gradient(circle at 88% 75%,#ffffff22 0 120px,transparent 122px),linear-gradient(135deg,#0d6b6b,#7a1f4b 60%,#c4314b);padding-block:64px 52px}
+h1{text-shadow:0 4px 0 #0004}
+header .food{font-size:2.2rem;letter-spacing:.4em}
+h2{border:0;background:linear-gradient(90deg,#c4314b,#e8792b);color:#fff;border-radius:14px;padding:4px 16px}
+.item{background:var(--card);border:0;border-inline-start:6px solid var(--saffron);border-radius:18px;padding:14px;margin:10px 0;box-shadow:0 6px 16px #0d6b6b22}
+.emoji{font-size:2rem;background:linear-gradient(135deg,#ffe29a,#ffb38a);border-radius:50%;width:60px;height:60px;display:grid;place-items:center;flex:none}
+button.active,.add{background:linear-gradient(135deg,#c4314b,#e8792b);border-color:transparent;color:#fff}
+dialog{width:min(460px,92vw);max-height:85vh;border:0;border-top:8px solid var(--saffron);border-radius:22px;background:var(--card);color:var(--ink);padding:20px}
+dialog::backdrop{background:#0008}
+.steps{display:flex;gap:6px;margin-bottom:14px;font-size:.85rem;text-align:center}
+.steps span{flex:1;border-bottom:5px solid var(--line)}
+.steps span.on{border-color:#e8792b;font-weight:600}
+input,textarea,select{width:100%;font:inherit;padding:8px 12px;margin:4px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.actions{display:flex;justify-content:space-between;margin-top:14px}
+.err{color:#e0455f}
+</style>
+</head>
+<body>
+<header>
+  <div class="food" aria-hidden="true">🍢🍚🍋</div>
+  <h1 dir="ltr">Taha Restaurant</h1>
+  <p>طعم اصیل غذای ایرانی</p>
+</header>
+<main>
+  <nav id="tabs"></nav>
+  <div id="menu"></div>
+</main>
+<section id="cart" hidden aria-live="polite">
+  <div class="row"><strong id="total"></strong><button id="toggle" class="add">ثبت سفارش و پرداخت</button></div>
+</section>
+<dialog id="pay" aria-label="مراحل پرداخت"></dialog>
+<script>
+const menu = {
+  "پیش‌غذا": [["کشک بادمجان","بادمجان، کشک، نعناع داغ و گردو",145000],["میرزاقاسمی","بادمجان کبابی، سیر، گوجه و تخم‌مرغ",150000],["سالاد شیرازی","خیار، گوجه، پیاز و آبغوره",85000]],
+  "کباب": [["چلو کباب کوبیده","دو سیخ کوبیده با برنج زعفرانی",320000],["جوجه کباب","سینه‌ی مرغ زعفرانی با برنج",290000],["چلو کباب برگ","فیله‌ی گوساله با برنج ایرانی",520000]],
+  "خورش و پلو": [["قورمه سبزی","سبزی تازه، گوشت، لوبیا و لیمو عمانی",260000],["فسنجان","مرغ، گردو و رب انار",310000],["زرشک پلو با مرغ","ران مرغ، زرشک و زعفران",270000]],
+  "نوشیدنی و دسر": [["دوغ محلی","با نعناع خشک",45000],["چای زعفرانی","همراه نبات",40000],["بستنی سنتی","زعفران، پسته و خامه",95000]]
+};
+const fmt = n => n.toLocaleString("fa-IR");
+const $ = id => document.getElementById(id);
+const order = {};
+let current = "همه";
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function button(text, onClick, cls) {
+  const b = el("button", text, cls);
+  b.onclick = onClick;
+  return b;
+}
+function renderMenu() {
+  $("tabs").replaceChildren(...["همه", ...Object.keys(menu)].map(c =>
+    button(c, () => { current = c; renderMenu(); }, c === current ? "active" : "")));
+  $("menu").replaceChildren();
+  for (const [cat, items] of Object.entries(menu)) {
+    if (current !== "همه" && current !== cat) continue;
+    $("menu").append(el("h2", cat));
+    for (const [name, desc, price] of items) {
+      const row = el("div", "", "item"), info = el("div", "", "info");
+      const icon = { "پیش‌غذا": "🥗", "کباب": "🍢", "خورش و پلو": "🍲", "نوشیدنی و دسر": "🍨" }[cat];
+      row.append(el("span", icon, "emoji"));
+      info.append(el("h3", name), el("p", desc), el("div", fmt(price) + " تومان", "price"));
+      row.append(info, button("افزودن", () => change(name, price, 1), "add"));
+      $("menu").append(row);
+    }
+  }
+}
+function change(name, price, step) {
+  const item = order[name] || (order[name] = { price, qty: 0 });
+  item.qty += step;
+  if (item.qty <= 0) delete order[name];
+  renderCart();
+}
+const info = { name: "", phone: "", address: "", method: "پرداخت نقدی هنگام تحویل" };
+let step = 0, code = "";
+const total = () => Object.values(order).reduce((s, i) => s + i.price * i.qty, 0);
+function field(label, key, tag = "input") {
+  const wrap = el("label", label), f = el(tag);
+  f.value = info[key];
+  f.oninput = () => info[key] = f.value;
+  wrap.append(f);
+  return wrap;
+}
+function go(n) { step = n; renderPay(); }
+function renderPay() {
+  const box = $("pay"), bar = el("div", "", "steps"), actions = el("div", "", "actions");
+  ["سبد خرید", "مشخصات", "پرداخت", "تأیید"].forEach((t, i) => bar.append(el("span", t, i <= step ? "on" : "")));
+  box.replaceChildren(bar);
+  const sum = el("p", "مبلغ قابل پرداخت: " + fmt(total()) + " تومان", "price");
+  if (step === 0) {
+    for (const [name, { price, qty }] of Object.entries(order)) {
+      const row = el("div", "", "row"), c = el("span");
+      c.append(button("+", () => change(name, price, 1)), " " + fmt(qty) + " ", button("−", () => change(name, price, -1)));
+      row.append(el("span", name), c);
+      box.append(row);
+    }
+    actions.append(button("بازگشت به منو", () => box.close()), button("ادامه", () => go(1), "add"));
+  } else if (step === 1) {
+    const err = el("p", "", "err");
+    box.append(field("نام", "name"), field("شماره موبایل", "phone"), field("آدرس", "address", "textarea"), err);
+    actions.append(button("قبلی", () => go(0)), button("ادامه", () => {
+      const digits = info.phone.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g, "");
+      if (!info.name.trim() || !info.address.trim() || digits.length < 10) err.textContent = "نام، آدرس و شماره‌ی حداقل ۱۰ رقمی را وارد کنید.";
+      else go(2);
+    }, "add"));
+  } else if (step === 2) {
+    const wrap = el("label", "روش پرداخت"), s = el("select");
+    ["پرداخت نقدی هنگام تحویل", "کارت‌خوان هنگام تحویل", "پرداخت آنلاین (آزمایشی)"].forEach(m => s.append(el("option", m)));
+    s.value = info.method;
+    s.onchange = () => info.method = s.value;
+    wrap.append(s);
+    box.append(wrap, el("p", "این نسخه‌ی نمایشی است و هیچ پولی کسر نمی‌شود."));
+    actions.append(button("قبلی", () => go(1)), button("تأیید سفارش", () => {
+      code = fmt(1000 + Math.floor(Math.random() * 9000));
+      go(3);
+    }, "add"));
+  } else {
+    box.append(el("h3", "🎉 ممنون " + info.name + "!"), el("p", "سفارش آزمایشی شما با کد " + code + " ثبت شد."), el("p", info.method));
+    actions.append(button("پایان", () => {
+      for (const k in order) delete order[k];
+      box.close();
+      renderCart();
+    }, "add"));
+  }
+  if (step < 3) box.append(sum);
+  box.append(actions);
+}
+function renderCart() {
+  const entries = Object.entries(order);
+  $("cart").hidden = !entries.length;
+  $("total").textContent = "جمع سفارش: " + fmt(total()) + " تومان";
+  if ($("pay").open) entries.length ? renderPay() : $("pay").close();
+}
+$("toggle").onclick = () => { step = 0; renderPay(); $("pay").showModal(); };
+renderMenu();
+</script>
+</body>
+</html>
